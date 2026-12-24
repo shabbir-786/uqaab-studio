@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uqaab Studio — Digital Marketing Agency</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@68..100,700..900&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Global Sticky Header -->
+  <header id="sqxHeader" class="sqx-header">
+    <div class="sqx-nav-inner">
+      <a href="#uq-hero" class="sqx-brand">
+        <span class="sqx-logo-mark">U</span>
+        <span>Uqaab Studio</span>
+      </a>
+      <nav class="sqx-links" id="navLinks">
+        <a href="#uq-hero">Home</a>
+        <a href="#uq-services">Services</a>
+        <a href="#uq-process">Process</a>
+        <a href="#uq-faq">FAQ</a>
+        <a href="#uq-intro">About Us</a>
+        <a href="#uq-contact">Contact Us</a>
+      </nav>
+      <div class="sqx-nav-actions">
+        <a href="#uq-contact" class="sqx-blue-cta">Get Free Strategy Call &rarr;</a>
+        <button class="sqx-menu-btn" id="menuToggle" aria-label="Toggle menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Scroll-Driven Storm-to-Summit Hero -->
+  <section id="uq-hero" class="uq-hero">
+    <div class="uq-hero-sticky">
+      <canvas id="uq-hero-canvas" class="uq-hero-canvas"></canvas>
+      <video id="uq-hero-video" class="uq-hero-video" muted playsinline preload="auto" disablepictureinpicture style="display:none;"></video>
+
+      <!-- Stage 1: In The Storm -->
+      <div class="uq-cap uq-cap1" id="capStorm">
+        <div class="uq-mono-eyebrow uq-eyebrow-light">UQAAB STUDIO</div>
+        <p class="uq-storm-quote">Most brands get lost in the noise.</p>
+      </div>
+
+      <!-- Stage 2: Breaking Through -->
+      <div class="uq-cap uq-cap2" id="capBreak">
+        <div class="uq-mono-eyebrow uq-eyebrow-gold">BREAKING THROUGH</div>
+        <p class="uq-storm-quote">We lift them above it.</p>
+      </div>
+
+      <div class="uq-scroll-cue" id="scrollCue">SCROLL TO RISE &darr;</div>
+
+      <!-- Readability Mist Overlays -->
+      <div class="uq-legib" id="legibOverlay"></div>
+      <div class="uq-fade" id="fadeOverlay"></div>
+
+      <!-- Stage 3: Above The Noise (Staggered Wordmark & Copy Reveal) -->
+      <div class="uq-summit-layer" id="summitLayer">
+        <div class="uq-summit-inner">
+          <div class="uq-summit-copy">
+            <div class="uq-wordmark" aria-label="Uqaab Studio">
+              <span class="uq-word">
+                <span class="uq-l uq-d0">U</span><span class="uq-l uq-d1">Q</span><span class="uq-l uq-d2">A</span><span class="uq-l uq-d3">A</span><span class="uq-l uq-d4">B</span>
+              </span>
+              <span class="uq-studio">
+                Stud<span class="uq-i">&#305;<svg class="uq-crest" viewBox="0 0 24 14" fill="none" aria-hidden="true"><path d="M2 10C7 4 11 2 15 2C13 5 12 7 12 9C16 7 20 6 22 7C18 10 15 12 11 12L8 14L9 11C6 11 4 10.5 2 10Z" fill="#F5B800"/></svg></span>o.
+              </span>
+            </div>
+
+            <div class="uq-eyebrow uq-rv uq-d1"><span class="uq-rule"></span>DIGITAL MARKETING AGENCY IN INDORE</div>
+            <h1 class="uq-h1 uq-rv uq-d2">Brands that don&rsquo;t just get seen. They get recognised.</h1>
+            <p class="uq-subcopy uq-rv uq-d3">
+              A digital marketing agency in Indore, with our office in Pithampur. Strategy, ads, SEO, websites and content under one roof.
+            </p>
+            <div class="uq-cta-row uq-rv uq-d4">
+              <a href="tel:+919589531752" class="uq-pill uq-pill-dark">
+                <span>Book a call: +91 95895 31752</span>
+                <span class="uq-arrow-badge">&#8599;</span>
+              </a>
+              <a href="#uq-services" class="uq-pill uq-pill-outline">See our services</a>
+            </div>
+          </div>
+
+          <div class="uq-eagle-spacer" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Frosted Telemetry Badge -->
+      <div class="uq-telemetry" id="telemetryBadge">
+        <span class="uq-tel-dot"></span>
+        <span id="telemetryText">IN THE STORM &middot; ALT 0 m</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Journey Container -->
+  <main class="uq-journey">
+    <!-- Brands Marquee -->
+    <section id="uq-brands" class="uq-brands">
+      <div class="uq-kicker">BRANDS THAT TRUST UQAAB STUDIO</div>
+      <div class="uq-marquee-wrap">
+        <div class="uq-marquee-track">
+          <span>Webseeder</span><span class="uq-dot-sep">&bull;</span>
+          <span>Dr. Talwala Dental Care</span><span class="uq-dot-sep">&bull;</span>
+          <span>Burhani Hardware</span><span class="uq-dot-sep">&bull;</span>
+          <span>Raj Hardware</span><span class="uq-dot-sep">&bull;</span>
+          <span>Yarn &amp; Twist</span><span class="uq-dot-sep">&bull;</span>
+          <span>UV Web Tech</span><span class="uq-dot-sep">&bull;</span>
+          <span>Pestocart</span><span class="uq-dot-sep">&bull;</span>
+          <span>ScaleQuix</span><span class="uq-dot-sep">&bull;</span>
+          <span>Webseeder</span><span class="uq-dot-sep">&bull;</span>
+          <span>Dr. Talwala Dental Care</span><span class="uq-dot-sep">&bull;</span>
+          <span>Burhani Hardware</span><span class="uq-dot-sep">&bull;</span>
+          <span>Raj Hardware</span><span class="uq-dot-sep">&bull;</span>
+          <span>Yarn &amp; Twist</span><span class="uq-dot-sep">&bull;</span>
+          <span>UV Web Tech</span><span class="uq-dot-sep">&bull;</span>
+          <span>Pestocart</span><span class="uq-dot-sep">&bull;</span>
+          <span>ScaleQuix</span><span class="uq-dot-sep">&bull;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Practice / Intro -->
+    <section id="uq-intro" class="uq-section uq-intro">
+      <div class="uq-container">
+        <div class="uq-eyebrow"><span class="uq-rule"></span>THE PRACTICE</div>
+        <h2 class="uq-h2">Your business has the vision. We bring the growth.</h2>
+        <p class="uq-statement">
+          Uqaab Studio is a full-service digital marketing team based in Indore and Pithampur. We pair sharp performance strategy with scroll-stopping creative, technical SEO, and conversion-ready websites so every rupee works harder.
+        </p>
+        <div class="uq-cta-row">
+          <a href="#uq-contact" class="uq-pill uq-pill-dark">
+            <span>Book a free call</span>
+            <span class="uq-arrow-badge">&#8599;</span>
+          </a>
+          <a href="#uq-services" class="uq-pill uq-pill-outline">
+            <span>See our services</span>
+            <span class="uq-arrow-badge uq-arrow-sm">&#8599;</span>
+          </a>
+        </div>
+
+        <div class="uq-pillars">
+          <article class="uq-pillar-card">
+            <div class="uq-mono-tag">01 &middot; STRATEGY FIRST</div>
+            <h3>A plan before a rupee is spent</h3>
+            <p>We audit your market, competitors, and funnel before launching a single campaign.</p>
+          </article>
+          <article class="uq-pillar-card">
+            <div class="uq-mono-tag">02 &middot; MEASURED</div>
+            <h3>Results you can read</h3>
+            <p>Clear weekly reporting tied to leads, revenue, and cost per acquisition—not vanity metrics.</p>
+          </article>
+          <article class="uq-pillar-card">
+            <div class="uq-mono-tag">03 &middot; ONE TEAM</div>
+            <h3>Ads, site and content together</h3>
+            <p>No hand-off gaps between your landing page, ad creatives, and search presence.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services (Dark Section) -->
+    <section id="uq-services" class="uq-section uq-services">
+      <div class="uq-container">
+        <div class="uq-eyebrow uq-eyebrow-gold"><span class="uq-rule uq-rule-gold"></span>DIGITAL MARKETING SERVICES</div>
+        <h2 class="uq-h2 uq-h2-light">Every service. One flight plan.</h2>
+        <p class="uq-subcopy uq-subcopy-light">
+          Pick one service or hand us the whole digital side. Either way, it starts with a free call.
+        </p>
+
+        <div class="uq-services-grid">
+          <div class="uq-service-card"><span class="uq-svc-num">01</span><h3>Meta Ads</h3><p>Lead gen &middot; Sales &middot; Retargeting</p></div>
+          <div class="uq-service-card"><span class="uq-svc-num">02</span><h3>SEO Services</h3><p>Technical &middot; On-page &middot; Content</p></div>
+          <div class="uq-service-card"><span class="uq-svc-num">03</span><h3>Google Ads / PPC</h3><p>Search &middot; Lead focus &middot; Tracking</p></div>
+          <div class="uq-service-card"><span class="uq-svc-num">04</span><h3>Social Media Management</h3><p>Calendar &middot; Community &middot; Reporting</p></div>
+          <div class="uq-service-card"><span class="uq-svc-num">05</span><h3>Content Marketing</h3><p>Blogs &middot; Reels &middot; Copy</p></div>
+          <div class="uq-service-card"><span class="uq-svc-num">06</span><h3>Website Development</h3><p>WordPress &middot; Landing pages &middot; SEO-ready</p></div>
+          <div class="uq-service-card"><span class="uq-svc-num">07</span><h3>Local Business Marketing</h3><p>Google Business &middot; Local SEO &middot; Reviews</p></div>
+          <div class="uq-service-card"><span class="uq-svc-num">08</span><h3>YouTube Marketing</h3><p>Editing &middot; Shorts &middot; Thumbnails</p></div>
+          <div class="uq-service-card"><span class="uq-svc-num">09</span><h3>Video Editing</h3><p>Reels &middot; Ad videos &middot; Brand films</p></div>
+          <div class="uq-service-card"><span class="uq-svc-num">10</span><h3>Graphic Design</h3><p>Branding &middot; Creatives &middot; Brand kits</p></div>
+          <div class="uq-service-card"><span class="uq-svc-num">11</span><h3>3D Visualisation &amp; Rendering</h3><p>Product &middot; Interiors &middot; Walkthroughs</p></div>
+          <a href="#uq-contact" class="uq-service-card uq-service-cta">
+            <span class="uq-svc-num">12</span>
+            <h3>Not sure what you need?</h3>
+            <div class="uq-svc-cta-btn">Book a free call &#8599;</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Growth Process -->
+    <section id="uq-process" class="uq-section uq-process">
+      <div class="uq-container">
+        <div class="uq-eyebrow"><span class="uq-rule"></span>OUR GROWTH PROCESS</div>
+        <h2 class="uq-h2">From the storm to the summit.</h2>
+
+        <div class="uq-process-grid">
+          <div class="uq-process-card">
+            <div class="uq-proc-num">01</div>
+            <h3>Understand</h3>
+            <p>We learn your business, margins, audience, and where leads currently drop off.</p>
+          </div>
+          <div class="uq-process-card">
+            <div class="uq-proc-num">02</div>
+            <h3>Plan</h3>
+            <p>We map the exact channels, creatives, and landing pages needed for ROI.</p>
+          </div>
+          <div class="uq-process-card">
+            <div class="uq-proc-num">03</div>
+            <h3>Launch</h3>
+            <p>Campaigns, tracking pixels, and fresh assets go live with clean attribution.</p>
+          </div>
+          <div class="uq-process-card">
+            <div class="uq-proc-num">04</div>
+            <h3>Grow</h3>
+            <p>Weekly creative testing and budget scaling toward your highest-converting channels.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="uq-faq" class="uq-section uq-faq">
+      <div class="uq-container">
+        <div class="uq-eyebrow"><span class="uq-rule"></span>QUESTIONS</div>
+        <h2 class="uq-h2">Before you reach out.</h2>
+
+        <div class="uq-faq-list">
+          <details class="uq-faq-item" open>
+            <summary>Where is Uqaab Studio located?</summary>
+            <p>We are based in Indore with our office in Pithampur, Madhya Pradesh, serving businesses across Indore, Mhow, Dewas, Ujjain, and beyond.</p>
+          </details>
+          <details class="uq-faq-item">
+            <summary>Can I hire you for just one service?</summary>
+            <p>Yes. You can start with a single service like Meta Ads, SEO, or Website Development, or hand us your full digital marketing stack.</p>
+          </details>
+          <details class="uq-faq-item">
+            <summary>How do we get started?</summary>
+            <p>Book a free 20-minute strategy call. We review your current presence and share a clear action plan with zero obligation.</p>
+          </details>
+          <details class="uq-faq-item">
+            <summary>How long does SEO take to show results?</summary>
+            <p>Technical fixes and local Google Business optimizations show early movement in 4–6 weeks, while competitive organic rankings compound over 3–6 months.</p>
+          </details>
+          <details class="uq-faq-item">
+            <summary>How do you measure results?</summary>
+            <p>Every campaign is tracked with conversion pixels, call/form attribution, and transparent weekly reports focused on qualified leads and ROI.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Bleed Gold CTA Band -->
+  <section id="uq-contact" class="uq-contact">
+    <div class="uq-container uq-contact-inner">
+      <div class="uq-eyebrow uq-eyebrow-dark"><span class="uq-rule uq-rule-dark"></span>FREE STRATEGY CALL</div>
+      <h2 class="uq-h2">Ready to rise above the noise?</h2>
+      <p class="uq-subcopy">Tell us where your business is today. We will show you the next move, with no obligation.</p>
+
+      <div class="uq-cta-perch">
+        <a id="finalCallBtn" href="tel:+919589531752" class="uq-pill uq-pill-dark uq-pill-xl">
+          <span>Book a call: +91 95895 31752</span>
+          <span class="uq-arrow-badge">&#8599;</span>
+        </a>
+      </div>
+
+      <a href="https://wa.me/919589531752" target="_blank" rel="noopener" class="uq-wa-link">
+        Or chat with us on WhatsApp
+      </a>
+
+      <p class="uq-areas">
+        Serving Indore, Vijay Nagar, Palasia, Bhawarkuan, Rau, Scheme 78, Pithampur, Dewas, Mhow, Dhar, Ujjain and Sanwer.
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="sqx-footer">
+    <div class="uq-container sqx-footer-grid">
+      <div>
+        <div class="sqx-footer-brand">Uqaab Studio &times; ScaleQuix</div>
+        <p class="sqx-footer-desc">Strategy, performance ads, SEO, websites, and creative production built to help ambitious brands rise above the noise.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#uq-hero">Home</a></li>
+          <li><a href="#uq-intro">About Us</a></li>
+          <li><a href="#uq-services">Services</a></li>
+          <li><a href="#uq-process">Growth Process</a></li>
+          <li><a href="#uq-faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#uq-services">Meta Ads</a></li>
+          <li><a href="#uq-services">SEO Services</a></li>
+          <li><a href="#uq-services">Google Ads / PPC</a></li>
+          <li><a href="#uq-services">Website Development</a></li>
+          <li><a href="#uq-services">Video &amp; 3D</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li>+91 95895 31752</li>
+          <li>info@scalequix.com</li>
+          <li>Indore &amp; Pithampur, MP</li>
+          <li>Mon &ndash; Sat &middot; 10:00 AM &ndash; 6:00 PM</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sqx-footer-bottom">
+      <span>&copy; 2026 Uqaab Studio. All Rights Reserved.</span>
+      <span>Built for high-growth brands.</span>
+    </div>
+  </footer>
+
+  <!-- Full-Page 3D Eagle Flight Overlay -->
+  <canvas id="uq-eagle-canvas" class="uq-eagle-canvas"></canvas>
+
+  <script>
+    // Real 24.8k-triangle rigged CC0 eagle.glb (plus optional heroVideo drop-in)
+    window.UQAAB_ASSETS = { eagleGlb: "assets/eagle.glb", heroVideo: null };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/meshopt_decoder.js"></script>
+  <script src="hero3d.js"></script>
+  <script src="eagle3d.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
