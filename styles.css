@@ -123,13 +123,49 @@ body {
   object-fit: cover;
   z-index: 0;
 }
-.uq-eagle-canvas {
-  position: fixed;
+.uq-fg-canvas {
+  position: absolute;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
+  display: block;
   pointer-events: none;
-  z-index: 60;
+  z-index: 45;
+}
+#uq-eagle-sprite {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: min(72vw, 980px);
+  aspect-ratio: 1500 / 764;
+  pointer-events: none;
+  z-index: 40;
+  will-change: transform;
+  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.45));
+}
+#uq-eagle-sprite .uq-eagle-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 55%;
+  will-change: transform;
+}
+#uq-eagle-sprite img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+#uq-eagle-sprite .uq-eagle-flying { width: 100%; opacity: 1; }
+#uq-eagle-sprite .uq-eagle-perched { width: 58%; opacity: 0; }
+@media (max-width: 720px) {
+  #uq-eagle-sprite { width: 88vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #uq-eagle-sprite { display: none; }
 }
 
 /* Stage 1 & 2 Centered Captions */
@@ -150,6 +186,7 @@ body {
   opacity: 1;
   filter: blur(0px);
   transform: translateY(0);
+  padding-top: 240px;
 }
 .uq-cap1.out {
   opacity: 0;
@@ -233,7 +270,7 @@ body {
   margin: 0 auto;
   width: 100%;
   display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
+  grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
   gap: 32px;
 }
@@ -599,7 +636,7 @@ body {
 .uq-contact-inner { display: flex; flex-direction: column; align-items: center; }
 .uq-cta-perch {
   position: relative;
-  margin-top: 148px;
+  margin-top: 210px;
   display: inline-flex;
   flex-direction: column;
   align-items: center;

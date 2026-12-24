@@ -37,6 +37,7 @@
     <div class="uq-hero-sticky">
       <canvas id="uq-hero-canvas" class="uq-hero-canvas"></canvas>
       <video id="uq-hero-video" class="uq-hero-video" muted playsinline preload="auto" disablepictureinpicture style="display:none;"></video>
+      <canvas id="uq-fg-canvas" class="uq-fg-canvas"></canvas>
 
       <!-- Stage 1: In The Storm -->
       <div class="uq-cap uq-cap1" id="capStorm">
@@ -321,16 +322,15 @@
     </div>
   </footer>
 
-  <!-- Full-Page 3D Eagle Flight Overlay -->
-  <canvas id="uq-eagle-canvas" class="uq-eagle-canvas"></canvas>
+  <!-- Photorealistic Eagle Sprite Overlay -->
+  <div id="uq-eagle-sprite" aria-hidden="true">
+    <div class="uq-eagle-inner">
+      <img class="uq-eagle-flying" src="assets/eagle-flying.webp" alt="" />
+      <img class="uq-eagle-perched" src="assets/eagle-perched.webp" alt="" />
+    </div>
+  </div>
 
-  <script>
-    // Real 24.8k-triangle rigged CC0 eagle.glb (plus optional heroVideo drop-in)
-    window.UQAAB_ASSETS = { eagleGlb: "assets/eagle.glb", heroVideo: null };
-  </script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/meshopt_decoder.js"></script>
   <script src="hero3d.js"></script>
   <script src="eagle3d.js"></script>
   <script src="script.js"></script>

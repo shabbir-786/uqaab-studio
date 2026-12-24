@@ -1,43 +1,32 @@
-/* Three.js GLSL FBM Volumetric Clouds + Scroll-Driven 3D Cloud Fly-Through
-   Also automatically activates scroll-scrubbed <video> if assets/hero.webm is added. */
+/* Three.js Storm-Sky Backdrop + Multi-Layer 3D AR Cloud Fly-Through & Wind Streaks */
 (function () {
   const hero = document.getElementById("uq-hero");
-  const canvas = document.getElementById("uq-hero-canvas");
-  const heroVideo = document.getElementById("uq-hero-video");
-  if (!hero || !canvas || typeof THREE === "undefined") return;
+  const bgCanvas = document.getElementById("uq-hero-canvas");
+  const fgCanvas = document.getElementById("uq-fg-canvas");
+  if (!hero || !bgCanvas || typeof THREE === "undefined") return;
 
-  // Optional video drop-in mode: set window.UQAAB_ASSETS = { heroVideo: "assets/hero.webm" } once added
-  const cfg = window.UQAAB_ASSETS || {};
-  if (heroVideo && cfg.heroVideo) {
-    heroVideo.src = cfg.heroVideo;
-    heroVideo.style.display = "block";
-    canvas.style.display = "none";
-    const scrub = () => {
-      if (!heroVideo.duration) return;
-      const rect = hero.getBoundingClientRect();
-      const scrollable = Math.max(1, hero.offsetHeight - window.innerHeight);
-      const p = Math.min(1, Math.max(0, -rect.top / scrollable));
-      heroVideo.currentTime = p * heroVideo.duration;
-    };
-    window.addEventListener("scroll", scrub, { passive: true });
-    heroVideo.addEventListener("loadedmetadata", scrub);
-    return;
-  }
-
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
+  // ------------------------------------------------------------------
+  // 1. Background Renderer: Storm-Sky Photo + Volumetric Mid-Clouds
+  // ------------------------------------------------------------------
+  const bgRenderer = new THREE.WebGLRenderer({
+    canvas: bgCanvas,
     antialias: true,
     alpha: false,
     powerPreference: "high-performance"
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  bgRenderer.setSize(window.innerWidth, window.innerHeight);
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 220);
-  camera.position.set(0, 0, 14);
+  const bgScene = new THREE.Scene();
+  const bgCam = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 220);
+  bgCam.position.set(0, 0, 14);
+
+  // Load storm-sky.jpg texture for realistic mountains + storm clouds + golden dawn rays
+  const texLoader = new THREE.TextureLoader();
+  const stormTex = texLoader.load("assets/storm-sky.jpg");
 
   const skyUniforms = {
+    uTex: { value: stormTex },
     uTime: { value: 0 },
     uProgress: { value: 0 },
     uMix: { value: 0 },
@@ -58,6 +47,7 @@
     fragmentShader: `
       precision highp float;
       varying vec2 vUv;
+      uniform sampler2D uTex;
       uniform float uTime;
       uniform float uProgress;
       uniform float uMix;
@@ -69,125 +59,85 @@
         p += dot(p, p + 45.32);
         return fract(p.x * p.y);
       }
-
       float noise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
+        vec2 i = floor(p), f = fract(p);
         vec2 u = f * f * (3.0 - 2.0 * f);
-        float a = hash(i);
-        float b = hash(i + vec2(1.0, 0.0));
-        float c = hash(i + vec2(0.0, 1.0));
-        float d = hash(i + vec2(1.0, 1.0));
-        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
       }
-
       float fbm(vec2 p) {
-        float v = 0.0;
-        float a = 0.52;
-        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-        for (int i = 0; i < 6; i++) {
+        float v = 0.0, a = 0.5;
+        for (int i = 0; i < 4; i++) {
           v += a * noise(p);
-          p = rot * p * 2.03 + vec2(17.1, 31.7);
-          a *= 0.5;
+          p *= 2.02; a *= 0.5;
         }
         return v;
       }
 
       void main() {
-        vec2 aspectUv = (vUv - 0.5) * vec2(uResolution.x / max(1.0, uResolution.y), 1.0);
-        // Zoom & vertical climb tied directly to scroll progress for true cloud fly-through
-        float zoom = mix(1.0, 0.62, uProgress);
-        vec2 climb = vec2(uTime * 0.022, -uProgress * 1.65) + uMouse * 0.04;
-        vec2 p = aspectUv * 2.1 * zoom + climb;
+        // Cover-fit 1920x913 storm-sky.jpg with smooth zoom + parallax on scroll
+        float viewAspect = uResolution.x / max(1.0, uResolution.y);
+        float texAspect = 1920.0 / 913.0;
+        vec2 uv = vUv - 0.5;
+        if (viewAspect > texAspect) {
+          uv.y *= texAspect / viewAspect;
+        } else {
+          uv.x *= viewAspect / texAspect;
+        }
+        float zoom = mix(1.0, 0.72, uProgress);
+        vec2 photoUv = uv * zoom + 0.5 + vec2(-uMouse.x * 0.025, uMouse.y * 0.018 - uProgress * 0.08);
+        vec3 stormPhoto = texture2D(uTex, clamp(photoUv, 0.002, 0.998)).rgb;
 
-        float baseN = fbm(p);
-        float detailN = fbm(p * 2.45 - vec2(uTime * 0.03, uProgress * 0.8) + vec2(baseN * 1.15));
-        float density = smoothstep(0.28, 0.86, baseN * 0.72 + detailN * 0.38);
+        // Subtle animated storm mist & golden light pulse over storm-sky.jpg
+        float mist = fbm(vUv * 3.5 + vec2(uTime * 0.025, -uProgress * 1.4));
+        stormPhoto = mix(stormPhoto, stormPhoto * 1.18 + vec3(0.18, 0.12, 0.04), mist * 0.22);
 
-        vec2 sunPos = vec2(0.42, mix(0.32, 0.24, uMix));
-        float sunDist = length(aspectUv - sunPos);
-        float sunGlow = exp(-sunDist * 2.4);
-        float sunCore = exp(-sunDist * 8.0);
-
-        float offsetN = fbm(p + vec2(0.05, 0.05));
-        float selfShadow = clamp((baseN - offsetN) * 3.8 + 0.55, 0.0, 1.0);
-
-        // Storm palette
-        vec3 stormSky = mix(vec3(0.05, 0.04, 0.03), vec3(0.14, 0.10, 0.07), vUv.y);
-        vec3 stormDark = vec3(0.07, 0.06, 0.05);
-        vec3 stormLit = vec3(0.48, 0.32, 0.13);
-        vec3 stormCol = mix(stormSky, mix(stormDark, stormLit, selfShadow * (0.35 + 0.65 * sunGlow)), density);
-        stormCol += vec3(0.96, 0.64, 0.18) * pow(sunGlow, 2.0) * (1.0 - density * 0.48) * 0.55;
-
-        // Breaking-through amber mist peak around mid-scroll
-        float breakPeak = exp(-pow((uProgress - 0.46) * 4.5, 2.0));
-        stormCol += vec3(0.92, 0.68, 0.26) * breakPeak * (0.28 + 0.35 * (1.0 - density));
-
-        // Summit palette
+        // Summit palette above the storm clouds
         vec3 summitTop = vec3(0.985, 0.96, 0.90);
         vec3 summitBot = vec3(0.93, 0.83, 0.62);
         vec3 summitSky = mix(summitBot, summitTop, smoothstep(0.0, 1.0, vUv.y));
-        vec3 cloudShadow = vec3(0.80, 0.69, 0.50);
-        vec3 cloudBright = vec3(1.0, 0.99, 0.95);
-        vec3 summitCloud = mix(cloudShadow, cloudBright, smoothstep(0.22, 0.84, selfShadow + sunGlow * 0.35));
+        float cloudN = fbm(vUv * 3.2 + vec2(uTime * 0.02, -uProgress * 1.8));
+        vec3 summitCloud = mix(vec3(0.84, 0.74, 0.56), vec3(1.0, 0.99, 0.95), smoothstep(0.25, 0.82, cloudN));
+        vec3 summitCol = mix(summitSky, summitCloud, smoothstep(0.75, 0.0, vUv.y) * 0.75);
 
-        float floorMask = smoothstep(0.76, 0.0, vUv.y) * 0.92 + 0.1;
-        vec3 summitCol = mix(summitSky, summitCloud, density * floorMask * 0.92);
-        summitCol += vec3(1.0, 0.84, 0.42) * sunGlow * 0.32 + vec3(1.0, 0.96, 0.82) * sunCore * 0.44;
-
-        vec3 col = mix(stormCol, summitCol, uMix);
+        vec3 col = mix(stormPhoto, summitCol, smoothstep(0.15, 0.95, uMix));
         gl_FragColor = vec4(col, 1.0);
       }
     `
   });
-
   const skyQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), skyMat);
   skyQuad.frustumCulled = false;
-  scene.add(skyQuad);
+  bgScene.add(skyQuad);
 
-  // Volumetric 3D Tunnel of Cloud Wisps that rush past camera as you scroll!
+  // Realistic procedural noise cloud sprite shared across background + foreground layers
   function createCloudSprite() {
     const size = 256;
     const c = document.createElement("canvas");
-    c.width = size;
-    c.height = size;
+    c.width = size; c.height = size;
     const ctx = c.getContext("2d");
     const img = ctx.createImageData(size, size);
     const d = img.data;
-
-    function h(x, y) {
-      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-      return s - Math.floor(s);
-    }
+    function h(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
     function n(x, y) {
-      const ix = Math.floor(x), iy = Math.floor(y);
-      const fx = x - ix, fy = y - iy;
+      const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
       const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
       const a = h(ix, iy), b = h(ix + 1, iy), c1 = h(ix, iy + 1), d1 = h(ix + 1, iy + 1);
       return (a + (b - a) * ux) + ((c1 + (d1 - c1) * ux) - (a + (b - a) * ux)) * uy;
     }
     function f(x, y) {
       let v = 0, amp = 0.5;
-      for (let i = 0; i < 5; i++) {
-        v += amp * n(x, y);
-        x *= 2.02; y *= 2.02; amp *= 0.5;
-      }
+      for (let i = 0; i < 5; i++) { v += amp * n(x, y); x *= 2.02; y *= 2.02; amp *= 0.5; }
       return v;
     }
-
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        const nx = (x / size) * 2 - 1;
-        const ny = (y / size) * 2 - 1;
+        const nx = (x / size) * 2 - 1, ny = (y / size) * 2 - 1;
         const radial = Math.max(0, 1 - Math.sqrt(nx * nx * 0.8 + ny * ny * 1.12));
         const val = f(x * 0.024 + 5.1, y * 0.024 + 2.3);
-        const alpha = Math.max(0, Math.min(1, (val * 1.3 - 0.25) * Math.pow(radial, 1.3) * 1.9));
+        const alpha = Math.max(0, Math.min(1, (val * 1.32 - 0.28) * Math.pow(radial, 1.3) * 1.85));
         const shade = Math.min(255, Math.floor(215 + (1 - ny) * 24 + val * 18));
         const idx = (y * size + x) * 4;
-        d[idx] = shade;
-        d[idx + 1] = Math.floor(shade * 0.96);
-        d[idx + 2] = Math.floor(shade * 0.88);
-        d[idx + 3] = Math.floor(alpha * 255);
+        d[idx] = shade; d[idx + 1] = Math.floor(shade * 0.96); d[idx + 2] = Math.floor(shade * 0.89); d[idx + 3] = Math.floor(alpha * 255);
       }
     }
     ctx.putImageData(img, 0, 0);
@@ -195,38 +145,78 @@
   }
 
   const wispTex = createCloudSprite();
-  const cloudLayers = [];
-  for (let i = 0; i < 56; i++) {
-    const mat = new THREE.SpriteMaterial({
-      map: wispTex,
-      color: 0x2c241c,
-      transparent: true,
-      opacity: 0.65,
-      depthWrite: false
-    });
+  const bgClouds = [];
+  for (let i = 0; i < 42; i++) {
+    const mat = new THREE.SpriteMaterial({ map: wispTex, color: 0x3b3532, transparent: true, opacity: 0.45, depthWrite: false });
     const sp = new THREE.Sprite(mat);
-    const scale = 6 + Math.random() * 13;
+    const scale = 6 + Math.random() * 12;
     sp.scale.set(scale * 1.75, scale * 0.85, 1);
-
-    // Arrange around outer/mid tunnel so clouds sweep past the sides as you climb!
     const angle = Math.random() * Math.PI * 2;
-    const radius = 2.5 + Math.random() * 15;
-    const baseZ = -48 + (i / 56) * 58;
-    sp.position.set(
-      Math.cos(angle) * radius,
-      Math.sin(angle) * radius * 0.55 - 1.2,
-      baseZ
-    );
+    const radius = 2.6 + Math.random() * 14;
+    const baseZ = -48 + (i / 42) * 56;
+    sp.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius * 0.52 - 0.8, baseZ);
     sp.userData = {
-      baseX: sp.position.x,
-      baseY: sp.position.y,
-      baseZ,
-      drift: 0.2 + Math.random() * 0.45,
-      stormCol: new THREE.Color(i % 4 === 0 ? 0x6b4b22 : 0x221b15),
+      baseX: sp.position.x, baseY: sp.position.y, baseZ,
+      drift: 0.25 + Math.random() * 0.45,
+      stormCol: new THREE.Color(i % 4 === 0 ? 0xd9a441 : 0x364152),
       summitCol: new THREE.Color(i % 3 === 0 ? 0xfff3d4 : 0xfffdf8)
     };
-    scene.add(sp);
-    cloudLayers.push(sp);
+    bgScene.add(sp);
+    bgClouds.push(sp);
+  }
+
+  // ------------------------------------------------------------------
+  // 2. Foreground AR Layer (passes IN FRONT of the eagle in Hero!)
+  // ------------------------------------------------------------------
+  let fgRenderer = null, fgScene = null, fgCam = null;
+  const fgClouds = [];
+  let windLines = null;
+  const windCount = 55;
+  const windPositions = new Float32Array(windCount * 6);
+
+  if (fgCanvas) {
+    fgRenderer = new THREE.WebGLRenderer({ canvas: fgCanvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    fgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    fgRenderer.setSize(window.innerWidth, window.innerHeight);
+
+    fgScene = new THREE.Scene();
+    fgCam = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 120);
+    fgCam.position.set(0, 0, 12);
+
+    // Subtle foreground mist wisps passing in front of the eagle edges
+    for (let i = 0; i < 16; i++) {
+      const mat = new THREE.SpriteMaterial({ map: wispTex, color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false });
+      const sp = new THREE.Sprite(mat);
+      const scale = 5 + Math.random() * 9;
+      sp.scale.set(scale * 1.9, scale * 0.78, 1);
+      const side = i % 2 === 0 ? 1 : -1;
+      const baseZ = -34 + (i / 16) * 42;
+      sp.position.set(side * (4.2 + Math.random() * 7), (Math.random() - 0.5) * 7, baseZ);
+      sp.userData = {
+        baseX: sp.position.x, baseY: sp.position.y, baseZ,
+        drift: 0.4 + Math.random() * 0.5,
+        stormCol: new THREE.Color(i % 3 === 0 ? 0xf2c66d : 0x8ea0b8),
+        summitCol: new THREE.Color(0xfffcf4)
+      };
+      fgScene.add(sp);
+      fgClouds.push(sp);
+    }
+
+    // Golden/mist AR wind streaks that speed up while scrolling
+    const windGeo = new THREE.BufferGeometry();
+    for (let i = 0; i < windCount; i++) {
+      const x = (Math.random() - 0.5) * 22;
+      const y = (Math.random() - 0.5) * 12;
+      const z = -30 + Math.random() * 38;
+      const len = 0.8 + Math.random() * 1.8;
+      const idx = i * 6;
+      windPositions[idx] = x; windPositions[idx + 1] = y; windPositions[idx + 2] = z;
+      windPositions[idx + 3] = x; windPositions[idx + 4] = y; windPositions[idx + 5] = z + len;
+    }
+    windGeo.setAttribute("position", new THREE.BufferAttribute(windPositions, 3));
+    const windMat = new THREE.LineBasicMaterial({ color: 0xf2c66d, transparent: true, opacity: 0.28 });
+    windLines = new THREE.LineSegments(windGeo, windMat);
+    fgScene.add(windLines);
   }
 
   let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
@@ -242,11 +232,19 @@
   }
 
   const clock = new THREE.Clock();
+  let prevScroll = window.scrollY || 0;
+  let scrollBoost = 0;
+
   function animate() {
     requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
     const p = getProgress();
-    const skyMix = Math.min(1, Math.max(0, (p - 0.34) / 0.44));
+    const skyMix = Math.min(1, Math.max(0, (p - 0.42) / 0.40));
+
+    const curScroll = window.scrollY || 0;
+    const rawVel = Math.abs(curScroll - prevScroll);
+    prevScroll = curScroll;
+    scrollBoost = THREE.MathUtils.lerp(scrollBoost, Math.min(4.5, rawVel * 0.08), 0.14);
 
     mouseX += (targetX - mouseX) * 0.05;
     mouseY += (targetY - mouseY) * 0.05;
@@ -256,36 +254,77 @@
     skyUniforms.uMix.value = skyMix;
     skyUniforms.uMouse.value.set(mouseX, mouseY);
 
-    // Scroll drives 3D forward & upward flight through the cloud banks!
-    const zTravel = p * 44;
-    const yClimb = p * 5.2;
+    const zTravel = p * 54;
+    const yClimb = p * 5.0;
 
-    cloudLayers.forEach((sp) => {
+    bgClouds.forEach((sp) => {
       const d = sp.userData;
-      // Wrap Z smoothly so clouds keep passing you cleanly during scroll + ambient breeze
-      let z = ((d.baseZ + zTravel + t * d.drift * 1.4 + 48) % 58) - 48;
-      // Expand outward slightly as they near the camera for immersive fly-through
-      const nearFactor = Math.max(0, (z + 10) / 22);
+      const z = ((d.baseZ + zTravel + t * d.drift * (1.4 + scrollBoost) + 48) % 56) - 48;
+      const near = Math.max(0, (z + 10) / 22);
       sp.position.z = z;
-      sp.position.x = d.baseX * (1 + nearFactor * 0.42);
-      sp.position.y = d.baseY - yClimb * 0.18 + nearFactor * 0.35;
-
+      sp.position.x = d.baseX * (1 + near * 0.44);
+      sp.position.y = d.baseY - yClimb * 0.16 + near * 0.3;
       sp.material.color.copy(d.stormCol).lerp(d.summitCol, skyMix);
-      // Fade cleanly near camera plane so there's never an abrupt pop
-      const edgeFade = Math.min(1, (10 - z) / 6) * Math.min(1, (z + 48) / 8);
-      sp.material.opacity = THREE.MathUtils.lerp(0.62, 0.56, skyMix) * Math.max(0, edgeFade);
+      const fade = Math.min(1, (8 - z) / 6) * Math.min(1, (z + 48) / 8);
+      sp.material.opacity = THREE.MathUtils.lerp(0.42, 0.52, skyMix) * Math.max(0, fade);
     });
 
-    camera.position.x = mouseX * 0.75;
-    camera.position.y = -mouseY * 0.4;
-    renderer.render(scene, camera);
+    bgCam.position.x = mouseX * 0.7;
+    bgCam.position.y = -mouseY * 0.35;
+    bgRenderer.render(bgScene, bgCam);
+
+    if (fgRenderer && fgScene && fgCam) {
+      // Hide foreground AR overlay smoothly once scrolled below hero
+      const heroVis = p < 0.96 ? 1 : 0;
+      fgCanvas.style.opacity = heroVis ? String(1 - Math.max(0, (p - 0.85) / 0.11)) : "0";
+      if (heroVis) {
+        fgClouds.forEach((sp) => {
+          const d = sp.userData;
+          const z = ((d.baseZ + zTravel * 1.3 + t * d.drift * (1.8 + scrollBoost * 1.4) + 34) % 42) - 34;
+          const near = Math.max(0, (z + 8) / 18);
+          sp.position.z = z;
+          sp.position.x = d.baseX * (1 + near * 0.5);
+          sp.position.y = d.baseY;
+          sp.material.color.copy(d.stormCol).lerp(d.summitCol, skyMix);
+          const fade = Math.min(1, (8 - z) / 6) * Math.min(1, (z + 34) / 8);
+          sp.material.opacity = THREE.MathUtils.lerp(0.24, 0.22, skyMix) * Math.max(0, fade);
+        });
+
+        if (windLines) {
+          const speedZ = 0.22 + scrollBoost * 0.55;
+          const posArr = windLines.geometry.attributes.position.array;
+          for (let i = 0; i < windCount; i++) {
+            const idx = i * 6;
+            posArr[idx + 2] += speedZ;
+            posArr[idx + 5] += speedZ;
+            if (posArr[idx + 2] > 10) {
+              const span = posArr[idx + 5] - posArr[idx + 2];
+              posArr[idx + 2] = -30;
+              posArr[idx + 5] = -30 + span;
+            }
+          }
+          windLines.geometry.attributes.position.needsUpdate = true;
+          windLines.material.opacity = 0.18 + Math.min(0.42, scrollBoost * 0.12);
+        }
+
+        fgCam.position.x = mouseX * 1.05;
+        fgCam.position.y = -mouseY * 0.5;
+        fgRenderer.render(fgScene, fgCam);
+      }
+    }
   }
 
   window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    skyUniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+    const w = window.innerWidth, h = window.innerHeight;
+    bgCam.aspect = w / h;
+    bgCam.updateProjectionMatrix();
+    bgRenderer.setSize(w, h);
+    skyUniforms.uResolution.value.set(w, h);
+    if (fgRenderer && fgCam) {
+      fgCam.aspect = w / h;
+      fgCam.updateProjectionMatrix();
+      fgRenderer.setSize(w, h);
+    }
   });
 
   animate();
